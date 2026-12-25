@@ -2,11 +2,11 @@
 
 A small macOS app that gets a MacBook ready to work through the night: awake, dark and silent. Every step shows a spinner, then a tick or a cross.
 
-![Closed Lid at work](screenshot.png)
+![Closed Lid: all steps done, and one step failed](screenshot.png)
 
 ## Use
 
-Open **Closed Lid** (for example from Raycast). It works like a switch: it turns on when it is off, and off when it is on.
+Open **Closed Lid** (for example from Raycast). It works like a switch: it turns on when it is off, and off when it is on. When every step is done, the window closes by itself. If a step fails, it stays open with **Try again**.
 
 **On**
 1. Checks that the charger is connected

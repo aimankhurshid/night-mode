@@ -87,11 +87,12 @@ final class Model: ObservableObject {
     @Published var note = ""
     @Published var busy = false
     @Published var count = 0
-    var stopDim = false
+    @Published var failed = false
+    var stopDim = false, last = true
 
     func run(_ on: Bool) {
         guard !busy else { return }
-        busy = true; stopDim = false; note = ""
+        busy = true; failed = false; last = on; stopDim = false; note = ""
         title = on ? "Turning Closed Lid on" : "Turning Closed Lid off"
         let s: [(String, () -> Bool, String)] = on ? [
             ("Charger connected", { Mac.charging }, "Plug in the charger"),
@@ -118,10 +119,12 @@ final class Model: ObservableObject {
                 DispatchQueue.main.sync { self.steps[i].state = ok ? 2 : 3 }
             }
             DispatchQueue.main.sync {
-                let bad = self.steps.filter { $0.state == 3 }.count
+                let bad = self.steps.filter { $0.state == 3 && !(self.stopDim && $0.name == "Screen dark") }.count
                 self.title = bad == 0 ? (on ? "Closed Lid is on" : "Closed Lid is off") : "\(bad) step\(bad == 1 ? "" : "s") not done"
-                self.note = on ? "Keep the Mac on a hard, open surface." : ""
+                self.note = (on ? "Keep the Mac on a hard, open surface. " : "") + "To turn it \(on ? "off" : "on"), open Closed Lid again."
+                self.failed = bad > 0
                 self.busy = false
+                if bad == 0 { DispatchQueue.main.asyncAfter(deadline: .now() + 6) { if !self.busy && !self.failed { NSApp.terminate(nil) } } }
             }
         }
     }
@@ -160,11 +163,12 @@ struct Main: View {
                 }
             }
             if !m.note.isEmpty { Text(m.note).font(.callout).foregroundColor(.secondary) }
-            HStack {
-                if m.count > 0 { Button("Keep screen on") { m.stopDim = true } }
-                Spacer()
-                Button("Turn off") { m.run(false) }.disabled(m.busy)
-                Button("Turn on") { m.run(true) }.disabled(m.busy).keyboardShortcut(.defaultAction)
+            if m.count > 0 || m.failed {
+                HStack {
+                    Spacer()
+                    if m.count > 0 { Button("Keep screen on") { m.stopDim = true } }
+                    if m.failed { Button("Try again") { m.run(m.last) }.keyboardShortcut(.defaultAction) }
+                }
             }
         }.padding(22).frame(width: 440)
     }
