@@ -1,4 +1,4 @@
-// Night Mode: one tap puts this Mac into its night-work state and shows every step (spinner, then tick or cross).
+// Closed Lid: one tap puts this Mac into its night-work state and shows every step (spinner, then tick or cross).
 // NightMode --morning : only the keyboard light to 50%, then the one-time timer removes itself.  NightMode --status : print the state.
 import SwiftUI
 import AppKit
@@ -72,7 +72,7 @@ struct Step: Identifiable { let id: Int; let name: String; let work: () -> Bool;
 
 final class Model: ObservableObject {
     @Published var steps: [Step] = []
-    @Published var title = "Night Mode"
+    @Published var title = "Closed Lid"
     @Published var note = ""
     @Published var busy = false
     @Published var count = 0
@@ -81,7 +81,7 @@ final class Model: ObservableObject {
     func run(_ on: Bool) {
         guard !busy else { return }
         busy = true; stopDim = false; note = ""
-        title = on ? "Turning Night Mode on" : "Turning Night Mode off"
+        title = on ? "Turning Closed Lid on" : "Turning Closed Lid off"
         let s: [(String, () -> Bool, String)] = on ? [
             ("Charger connected", { Mac.charging }, "Plug in the charger"),
             ("Stay awake, also with the lid closed", { Mac.setSleepOff(true) }, "Needs your Mac password"),
@@ -108,7 +108,7 @@ final class Model: ObservableObject {
             }
             DispatchQueue.main.sync {
                 let bad = self.steps.filter { $0.state == 3 }.count
-                self.title = bad == 0 ? (on ? "Night Mode is on" : "Night Mode is off") : "\(bad) step\(bad == 1 ? "" : "s") not done"
+                self.title = bad == 0 ? (on ? "Closed Lid is on" : "Closed Lid is off") : "\(bad) step\(bad == 1 ? "" : "s") not done"
                 self.note = on ? "Keep the Mac on a hard, open surface." : ""
                 self.busy = false
             }
@@ -163,7 +163,7 @@ final class App: NSObject, NSApplicationDelegate {
     let m = Model(); var w: NSWindow!
     func applicationDidFinishLaunching(_ n: Notification) {
         w = NSWindow(contentRect: .zero, styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
-        w.title = "Night Mode"; w.isReleasedWhenClosed = false
+        w.title = "Closed Lid"; w.isReleasedWhenClosed = false
         w.contentViewController = NSHostingController(rootView: Main(m: m))
         toggle()
         w.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true)
@@ -177,7 +177,7 @@ final class App: NSObject, NSApplicationDelegate {
             }
         }
     }
-    /// Opening the app works like a switch: on when Night Mode is off, off when it is on. "Stay awake" is the sign.
+    /// Opening the app works like a switch: on when Closed Lid is off, off when it is on. "Stay awake" is the sign.
     func toggle() { m.run(!Mac.sleepOff) }
     func applicationShouldHandleReopen(_ a: NSApplication, hasVisibleWindows v: Bool) -> Bool { toggle(); w.makeKeyAndOrderFront(nil); return false }
     func applicationShouldTerminateAfterLastWindowClosed(_ a: NSApplication) -> Bool { !m.busy }
@@ -188,7 +188,7 @@ final class App: NSObject, NSApplicationDelegate {
     static func main() {
         let a = CommandLine.arguments
         if a.contains("--status") {
-            print("awake \(Mac.sleepOff) charging \(Mac.charging) muted \(Mac.muted) screen \(Mac.screen) auto \(Mac.screenAuto) keys \(Mac.keyLevel) auto \(Mac.keyAuto) timer \(Mac.timerOn); opening the app now turns Night Mode \(Mac.sleepOff ? "off" : "on")"); return
+            print("awake \(Mac.sleepOff) charging \(Mac.charging) muted \(Mac.muted) screen \(Mac.screen) auto \(Mac.screenAuto) keys \(Mac.keyLevel) auto \(Mac.keyAuto) timer \(Mac.timerOn); opening the app now turns Closed Lid \(Mac.sleepOff ? "off" : "on")"); return
         }
         if a.contains("--morning") {
             Mac.setKeys(0.5); try? FileManager.default.removeItem(atPath: Mac.plist)

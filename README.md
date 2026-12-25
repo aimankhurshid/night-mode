@@ -1,12 +1,12 @@
-# Night Mode
+# Closed Lid
 
 A small macOS app that gets a MacBook ready to work through the night: awake, dark and silent. Every step shows a spinner, then a tick or a cross.
 
-![Night Mode at work](screenshot.png)
+![Closed Lid at work](screenshot.png)
 
 ## Use
 
-Open **Night Mode** (for example from Raycast). It works like a switch: it turns on when it is off, and off when it is on.
+Open **Closed Lid** (for example from Raycast). It works like a switch: it turns on when it is off, and off when it is on.
 
 **On**
 1. Checks that the charger is connected
