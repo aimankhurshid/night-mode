@@ -45,9 +45,20 @@ enum Mac {
     static var sleepOff: Bool {
         run("/usr/bin/pmset", "-g").1.split(separator: "\n").contains { $0.contains("SleepDisabled") && $0.hasSuffix("1") }
     }
-    /// macOS itself asks for the password; this program never sees it. Nothing is asked when the setting is already right.
+    /// Asks for the password once only: macOS shows its own window (this program never sees the password), and the same step
+    /// stores a rule that lets this user run exactly these two commands without a password. Undo: sudo rm /etc/sudoers.d/closed-lid
     static func setSleepOff(_ on: Bool) -> Bool {
-        if sleepOff != on { run("/usr/bin/osascript", "-e", "do shell script \"/usr/bin/pmset -a disablesleep \(on ? 1 : 0)\" with administrator privileges") }
+        if sleepOff == on { return true }
+        let set = "/usr/bin/pmset disablesleep "
+        run("/usr/bin/sudo", "-n", "/usr/bin/pmset", "disablesleep", on ? "1" : "0")
+        if sleepOff == on { return true }
+        var script = set + (on ? "1" : "0")
+        let user = NSUserName()
+        if user.range(of: "^[A-Za-z0-9_-]+$", options: .regularExpression) != nil {
+            script += "; t=$(/usr/bin/mktemp /private/tmp/closedlid.XXXXXX) && echo '\(user) ALL=(root) NOPASSWD: \(set)0, \(set)1' > $t"
+                + " && /usr/sbin/visudo -cf $t && /usr/bin/install -o root -g wheel -m 0440 $t /etc/sudoers.d/closed-lid; /bin/rm -f $t"
+        }
+        run("/usr/bin/osascript", "-e", "do shell script \"\(script)\" with administrator privileges")
         return sleepOff == on
     }
     static var charging: Bool { run("/usr/bin/pmset", "-g", "batt").1.contains("AC Power") }

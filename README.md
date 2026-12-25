@@ -20,7 +20,7 @@ Open **Closed Lid** (for example from Raycast). It works like a switch: it turns
 
 **Off:** screen and keyboard light 50%, normal sleep, sound 30%, timer removed. The two automatic settings stay off.
 
-macOS asks for the password only when the sleep setting has to change. The app never sees it.
+macOS asks for the password once, the first time the sleep setting changes (never, if such a rule already exists). The app never sees it. That step also stores a rule in `/etc/sudoers.d/closed-lid`, which lets your user run exactly two commands without a password: `pmset disablesleep 0` and `pmset disablesleep 1`. To remove the rule: `sudo rm /etc/sudoers.d/closed-lid`.
 
 ## Build
 
